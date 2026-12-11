@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Kalorie ze zdjęcia + BMI</title>
+<meta name="theme-color" content="#2f9e5b">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kalorie">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f7f4;--card:#fff;--tx:#1d2a1f;--mut:#6b776d;--ac:#2f9e5b;--ac2:#e8f5ec;--bd:#dfe5dd}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121612;--card:#1b221c;--tx:#e8efe9;--mut:#93a095;--ac:#4cc17f;--ac2:#1f3326;--bd:#2c372e}}
+:root[data-theme="dark"]{--bg:#121612;--card:#1b221c;--tx:#e8efe9;--mut:#93a095;--ac:#4cc17f;--ac2:#1f3326;--bd:#2c372e}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+*{-webkit-tap-highlight-color:transparent}
+input,select,button,textarea{outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+button:focus-visible{box-shadow:0 0 0 2px var(--ac)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px;position:relative}
+h1{font-size:22px;margin:8px 0 14px}
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--bd);padding:4px;border-radius:14px;margin-bottom:14px}
+.tabs button{flex:1;border:0;background:none;color:var(--mut);padding:10px;border-radius:10px;font:inherit;font-weight:600}
+.tabs button.on{background:var(--ac);color:#fff}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:14px}
+.btn{display:block;width:100%;border:0;background:var(--ac);color:#fff;font:inherit;font-weight:600;padding:13px;border-radius:12px;margin-top:10px}
+.btn.alt{background:var(--ac2);color:var(--ac)}
+.btn:disabled{opacity:.5}
+img.pv{width:100%;max-height:260px;object-fit:cover;border-radius:12px;display:block;margin-bottom:6px}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+input[type=number],select{width:100%;padding:12px;font:inherit;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd)}
+.row:last-child{border:0}
+.big{font-size:40px;font-weight:700;color:var(--ac);line-height:1.1}
+.mut{color:var(--mut);font-size:14px}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;padding:12px;font:inherit;font-weight:600;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--mut)}
+.seg button.on{border-color:var(--ac);background:var(--ac2);color:var(--ac)}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:12px 14px;font:inherit;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx)}
+.opt .dt{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--bd);display:grid;place-items:center}
+.opt.on{border-color:var(--ac);background:var(--ac2)}
+.opt.on .dt{border-color:var(--ac)}
+.opt.on .dt::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--ac)}
+.opt b{display:block;font-size:15px}
+.opt span.s{display:block;font-size:13px;color:var(--mut)}
+.seg button.t{padding:8px 2px;line-height:1.25;font-size:14px}
+.seg button.t span{display:block;font-size:11px;font-weight:500;opacity:.8}
+#p2 .card{display:grid;grid-template-columns:38% 1fr;gap:6px 10px;align-items:center;padding:14px}
+#p2 label,#p2 label.full{margin:0;font-size:14px}
+#p2 label.full,#p2 .seg#gls,#p2 #bmi{grid-column:1/-1}
+#p2 input[type=number]{padding:8px 12px;min-width:0}
+#p2 .seg button{padding:8px}
+#p2 .seg button.t{padding:6px 2px}
+#p2 .big{font-size:30px}
+#p2 #bmi{margin-top:6px!important}
+#p2 #bmi>.mut:first-child,#p2 #bv,#p2 #bc{display:inline-block;vertical-align:baseline;margin-right:10px}
+#p2 #bmi .mut{font-size:12px}
+#p2 #kc{margin-top:8px!important}
+#p2 .bar{margin:8px 0 6px}
+#p2 .btn{padding:11px;margin-top:8px}
+.chat{display:flex;flex-direction:column;gap:8px;min-height:38vh;max-height:52vh;overflow-y:auto;margin-bottom:10px}
+.msg1{padding:10px 12px;border-radius:14px;max-width:88%;white-space:pre-wrap;word-wrap:break-word}
+.msg1.u{align-self:flex-end;background:var(--ac);color:#fff}
+.msg1.a{align-self:flex-start;background:var(--bg);border:1px solid var(--bd)}
+.sug{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.sug button{border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;font-size:13px;padding:6px 10px;border-radius:14px}
+#gear{display:grid}
+#gearrow:not(.hide){display:flex}
+textarea{resize:none;display:block}
+.hide{display:none}
+#wbox:not(.hide){display:flex}
+.bar{position:relative;height:12px;border-radius:6px;margin:14px 0 6px;background:linear-gradient(90deg,#5aa9e6 0 18.5%,#4cc17f 18.5% 40%,#f2c94c 40% 60%,#eb5757 60%)}
+.bar i{position:absolute;top:-4px;width:4px;height:20px;background:var(--tx);border-radius:2px;transform:translateX(-2px)}
+.ib{width:38px;height:38px;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-weight:700}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.ov.hide{display:none}
+.ov .card{max-width:420px;margin:0;max-height:90vh;overflow:auto;width:100%}
+img.pv.hide{display:none}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cd{padding:12px 0;border-radius:10px;font-size:16px}
+#cov{padding:8px}
+#cov .card{max-width:560px;width:100%;padding:20px 14px}
+#cov .cal{gap:6px}
+</style>
+</head>
+<body>
+<main>
+
+<div class="tabs hide" id="tabs"><button id="t1" class="on">Jedzenie</button><button id="t3">Ćwiczenia</button><button id="t4">AI</button></div>
+<section id="p1" class="hide">
+  <div class="card">
+    <img id="pv" class="pv hide" alt="Podgląd zdjęcia">
+    <input id="file" type="file" accept="image/*" hidden>
+    <button class="btn alt" id="pick">📷 Zrób / wybierz zdjęcie</button>
+    <button class="btn hide" id="go" disabled>Policz ponownie</button>
+    <div id="pb" class="hide" style="height:8px;background:var(--bd);border-radius:4px;overflow:hidden;margin-top:12px"><div id="pf" style="height:100%;width:0;background:var(--ac);transition:width .4s"></div></div>
+    <div id="msg" class="mut" style="margin-top:10px"></div>
+  </div>
+  <div class="card">
+    <div class="row"><b>Dziś zjedzone</b><b id="day">0 kcal</b></div>
+    
+    <div style="display:flex;align-items:center;gap:8px;margin-top:10px;position:relative"><button class="btn alt" id="inf" style="margin-top:0;flex:1;width:auto">Informacje</button><button class="ib" id="calb" aria-label="Kalendarz" style="width:48px;height:48px;font-size:20px">📅</button></div>
+    <button class="btn alt" id="back">Zmień dane</button>
+    
+  </div>
+<div class="card hide" id="pg"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>Postęp do celu</b><span class="big" id="pt" style="font-size:30px"></span></div><div style="height:12px;background:var(--bd);border-radius:6px;overflow:hidden;margin:12px 0"><div id="pb2" style="height:100%;width:0;border-radius:6px;transition:width .4s"></div></div><div id="pn" style="font-weight:600"></div><div style="display:flex;justify-content:space-between;text-align:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)"><div><div class="mut">Start</div><b id="ps"></b></div><div><div class="mut">Teraz</div><b id="pw" style="color:var(--ac)"></b></div><div><div class="mut">Cel</div><b id="pz"></b></div></div><div style="display:flex;align-items:center;gap:8px;margin-top:14px"><button class="btn alt" id="wadd" type="button" style="margin-top:0;flex:1;width:auto">＋ Dodaj aktualną wagę</button><button class="ib" id="pi" type="button" aria-label="Informacja" style="flex:none">i</button></div><div id="wbox" class="hide" style="gap:8px;margin-top:10px"><input id="wnew" type="number" inputmode="decimal" placeholder="np. 88,5" style="flex:1;margin:0"><button class="btn" id="wsave" type="button" style="margin-top:0;width:auto;padding:13px 18px">Zapisz</button></div></div>
+</section>
+
+<section id="p3" class="hide">
+  <div class="card"><b>Ćwiczenia</b><div class="mut" style="margin-top:8px">Aktualnie niedostępne.</div></div>
+  <div class="hide">
+  <div class="card">
+    <label style="margin-top:0">Ćwiczenie</label>
+    <select id="ex"><option value="3.5">Marsz</option><option value="4.3">Szybki marsz</option><option value="8">Bieg</option><option value="6.8">Rower</option><option value="11">Skakanka</option><option value="3.8">Pompki</option><option value="5">Przysiady</option><option value="3.8">Brzuszki</option><option value="6">Pływanie</option><option value="5">Taniec</option></select>
+    <label>Czas (minuty)</label><input id="mn" type="number" inputmode="numeric" placeholder="np. 20">
+    <button class="btn" id="exadd">Dodaj ćwiczenie</button>
+  </div>
+  <div class="card">
+    <div class="row"><b>Dziś spalone</b><b id="burn">0 kcal</b></div>
+    <div id="exlog"></div>
+    <button class="btn alt hide" id="exclr">Wyczyść ćwiczenia</button>
+  </div>
+  </div>
+</section>
+
+<section id="p2">
+  <div class="card">
+    <label>Waga (kg)</label><input id="w" type="number" inputmode="decimal" placeholder="np. 75">
+    <label>Wzrost (cm)</label><input id="h" type="number" inputmode="decimal" placeholder="np. 178">
+    <label>Wiek</label><input id="a" type="number" inputmode="numeric" placeholder="np. 25">
+    <label>Płeć</label><select id="sx" style="display:none"><option value="m">Mężczyzna</option><option value="k">Kobieta</option></select><div class="seg" id="sxs"></div>
+    <label>Docelowa waga (kg)</label><input id="tw" type="number" inputmode="decimal" placeholder="np. 70">
+    <input id="ac" type="hidden" value="1.3">
+    <label class="full">Tempo chudnięcia</label><select id="gl" style="display:none"><option value="500">Spokojne (ok. 0,5 kg/tydz.)</option><option value="750">Szybkie (ok. 0,75 kg/tydz.)</option><option value="1000" selected>Najszybsze zdrowe (ok. 1 kg/tydz.)</option></select><div class="seg" id="gls"></div>
+    <div id="bmi" class="hide" style="margin-top:16px">
+      <div class="mut">Twoje BMI</div>
+      <div class="big" id="bv"></div>
+      <div id="bc" style="font-weight:600"></div>
+      <div class="bar"><i id="mk"></i></div>
+      <div class="mut">Niedowaga &lt;18,5 · Norma 18,5–24,9 · Nadwaga 25–29,9 · Otyłość ≥30</div>
+      <div class="mut" id="bw" style="margin-top:8px"></div>
+      <div id="kc" class="hide" style="margin-top:16px"><div class="mut">Twój dzienny cel kalorii</div><div class="big" id="kv"></div><div class="mut" id="kn"></div><button class="btn" id="next">Dalej →</button></div>
+    </div>
+  </div>
+</section>
+
+<button class="btn alt hide" id="tl">Wyczyść</button>
+<section id="p4" class="hide">
+  <div id="gearrow" class="hide" style="gap:8px;align-items:center;margin-bottom:10px"><button type="button" id="gear" aria-label="Ustawienia" style="margin:0;flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:0;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><button type="button" id="custbtn" style="height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-size:14px">Dostosuj czat</button><button type="button" id="histbtn" style="height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-size:14px">Rozmowy</button></div>
+  <div class="card" style="padding:12px">
+    <div class="chat" id="chat"><div class="msg1 a" id="aihi">Hej, potrzebujesz się wygadać? Pisz śmiało, to zostaje między nami.</div></div>
+    <div style="display:flex;gap:8px"><input id="aiq" type="text" placeholder="Napisz wiadomość…" style="flex:1;min-width:0;padding:12px;font:inherit;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)"><button class="btn" id="aisend" type="button" style="margin-top:0;width:auto;padding:12px 18px">Wyślij</button></div>
+  </div>
+</section>
+</main>
+<div id="cust" class="ov hide"><div class="card"><b>Dostosuj czat</b><label>O Tobie</label><textarea id="me" style="width:100%;min-height:70px;padding:10px 12px;font:inherit;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);resize:vertical" placeholder="Opisz siebie: wiek, co lubisz jeść, co Ci przeszkadza…"></textarea><label>Jaki ma być czat</label><textarea id="wish" style="width:100%;min-height:70px;padding:10px 12px;font:inherit;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);resize:vertical" placeholder="Np. łagodny i wspierający, albo konkretny i szczery; krótkie odpowiedzi…"></textarea><button class="btn" id="custsave" type="button">Zapisz</button><button class="btn alt" id="custx" type="button">Zamknij</button></div></div>
+<div id="hov" class="ov hide"><div class="card"><b>Rozmowy</b><div class="mut" style="margin:8px 0">Zapisują się tylko na tym urządzeniu. AI widzi ich fragmenty, gdy z nim piszesz. Usunięcie kasuje je na stałe.</div><div id="hlist"></div><button class="btn" id="hnew" type="button">Nowa rozmowa</button><button class="btn alt hide" id="hall" type="button">Usuń wszystkie</button><button class="btn alt" id="hx" type="button">Zamknij</button></div></div>
+<div id="set" class="ov hide"><div class="card"><b>Ustawienia</b><label>Dostawca AI</label><select id="prov" style="width:100%;padding:12px;font:inherit;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)"><option value="anthropic">Anthropic (Claude)</option><option value="openai">OpenAI (ChatGPT)</option><option value="gemini">Google Gemini</option><option value="openrouter">OpenRouter</option><option value="custom">Własny (zgodny z OpenAI)</option></select><div id="urlw" class="hide"><label>Adres API (np. https://api.groq.com/openai/v1)</label><input id="apiu" type="text" autocomplete="off" style="width:100%;padding:12px;font:inherit;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)"></div><label>Model</label><input id="mdl" type="text" autocomplete="off" style="width:100%;padding:12px;font:inherit;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)"><label>Klucz API</label><input id="apik" type="password" autocomplete="off" placeholder="wklej klucz API" style="width:100%;padding:12px;font:inherit;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)"><div class="mut" style="margin:8px 0">Klucz zapisuje się tylko na tym urządzeniu i służy do analizy zdjęć oraz czatu AI.</div><button class="btn" id="setsave" type="button">Zapisz</button><button class="btn alt" id="setdel" type="button">Usuń klucz</button><button class="btn alt" id="setx" type="button">Zamknij</button></div></div>
+<div id="ov" class="ov hide"><div class="card"><b id="ovh">Informacje</b><div id="ovt" class="mut" style="margin:8px 0"></div><button class="btn" id="ovx">Zamknij</button></div></div>
+<div id="cov" class="ov hide"><div class="card"><div id="calbox"><div style="display:flex;align-items:center;justify-content:space-between"><button class="ib" id="cprev" aria-label="Poprzedni miesiąc">‹</button><b id="calt"></b><button class="ib" id="cnext" aria-label="Następny miesiąc">›</button></div><div class="cal" id="calg" style="margin-top:8px"></div></div><button class="btn" id="covx">Zamknij</button></div></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+// zakładki
+function tab(n){$('p1').classList.toggle('hide',n!==1);$('p2').classList.toggle('hide',n!==2);$('p3').classList.toggle('hide',n!==3);$('p4').classList.toggle('hide',n!==4);$('t4').classList.toggle('on',n===4);$('tabs').classList.toggle('hide',n===2);$('t1').classList.toggle('on',n===1);$('t3').classList.toggle('on',n===3);$('tl').classList.toggle('hide',n!==1);$('gearrow').classList.toggle('hide',n!==4);document.querySelector('main').classList.toggle('ai',n===4);window.scrollTo(0,0)}
+$('next').onclick=function(){tab(1)};$('back').onclick=function(){tab(2)};
+$('inf').onclick=function(){
+  var rows=[],map=Object.create(null);log.forEach(function(m){var g=map[m.n];if(!g){g=map[m.n]={n:m.n,k:0,c:0,ds:''};rows.push(g)}g.k+=m.k;g.c++;if(m.ds)g.ds=m.ds});rows.forEach(function(g){if(g.c>1)g.n=g.c+'x '+g.n});
+  if(!rows.length)return;
+  var box=$('ovt');box.textContent='';box.style.whiteSpace='normal';
+  rows.forEach(function(x){
+    var w=document.createElement('div'),r=document.createElement('div'),a=document.createElement('span'),b=document.createElement('b');
+    r.className='row';r.style.alignItems='center';a.style.flex='1';a.textContent=x.n;b.textContent=x.k+' kcal';
+    r.appendChild(a);r.appendChild(b);w.appendChild(r);
+    if(x.ds){
+      var d=document.createElement('div'),p=document.createElement('button');
+      d.className='mut hide';d.style.padding='6px 0';d.style.whiteSpace='pre-line';d.textContent=x.ds;
+      p.className='ib';p.textContent='⋯';p.style.width='32px';p.style.height='32px';p.onclick=function(){d.classList.toggle('hide')};
+      r.appendChild(p);w.appendChild(d);
+    }
+    box.appendChild(w);
+  });
+  $('ov').classList.remove('hide');
+};
+$('ovx').onclick=function(){$('ov').classList.add('hide')};
+$('pi').onclick=function(){$('ovh').textContent='Aktualna waga';var t=$('ovt');t.style.whiteSpace='pre-line';t.textContent='To szacunek wyliczony z zjedzonych kalorii. Służy do skorygowania aktualnej wagi: gdy się ważysz, wpisz prawdziwą wagę w BMI (Zmień dane), a obliczenia ruszają od niej.';$('ov').classList.remove('hide')};
+$('wadd').onclick=function(){$('wbox').classList.toggle('hide');$('wnew').focus()};
+$('wsave').onclick=function(){var v=parseFloat($('wnew').value.replace(',','.'));if(!(v>0))return;$('w').value=v;$('w').oninput.call($('w'));$('wnew').value='';$('wbox').classList.add('hide');render()};
+$('ov').onclick=function(e){if(e.target===this)this.classList.add('hide')};
+
+// BMI
+function bmi(){
+  if(typeof syncSeg==='function')syncSeg();
+  var w=parseFloat($('w').value),h=parseFloat($('h').value)/100;
+  ls('bmi',JSON.stringify({w:$('w').value,h:$('h').value,a:$('a').value,sx:$('sx').value,tw:$('tw').value,gl:$('gl').value}));
+  if(!(w>0&&h>0.5)){$('bmi').classList.add('hide');return}
+  if(!parseFloat(ls('sw'))){ls('sw',w);ls('sd',ld())}
+  var b=w/(h*h),c=b<18.5?'Niedowaga':b<25?'Prawidłowa waga':b<30?'Nadwaga':'Otyłość';
+  $('bv').textContent=b.toFixed(1).replace('.',',');$('bc').textContent=c;
+  $('mk').style.left=Math.max(0,Math.min(100,(b-15)/(40-15)*100))+'%';
+  var lo=18.5*h*h,hi=24.9*h*h;
+  $('bw').textContent='Zdrowy zakres dla Twojego wzrostu: '+lo.toFixed(1).replace('.',',')+'–'+hi.toFixed(1).replace('.',',')+' kg';
+  $('bmi').classList.remove('hide');
+  var age=parseFloat($('a').value);
+  if(age>0){
+    var m=$('sx').value==='m',bmr=10*w+6.25*h*100-5*age+(m?5:-161),tdee=bmr*parseFloat($('ac').value);td=tdee;
+    var df=parseInt($('gl').value);
+    var o=$('gl').options,rt=['0,5','0,75','1'],nm=['Spokojne','Szybkie','Najszybsze zdrowe'];for(var i=0;i<3;i++)o[i].text=nm[i]+' (ok. '+rt[i]+' kg/tydz.)';
+    goal=Math.round(Math.max(tdee-df,m?1500:1200)/10)*10;
+    $('kv').textContent=goal+' kcal';
+    var tw=parseFloat($('tw').value),kn='',wk=(tdee-goal)*7/7700;
+    if(tw>0&&tw<w&&wk>0)kn+=' Do '+tw+' kg: ok. '+Math.ceil((w-tw)/wk)+' tyg.';
+    if(tw>0&&tw<18.5*h*h)kn+=' Uwaga: ta waga to niedowaga, wybierz wyższy cel.';
+    $('kn').textContent=kn;
+    $('kc').classList.remove('hide');
+  }else{goal=0;td=0;$('kc').classList.add('hide')}
+  if(log)render();
+}
+var SEGS=[['sx','sxs',[['m','Mężczyzna'],['k','Kobieta']],0],['gl','gls',[['500','Spokojne','0,5 kg/tydz.'],['750','Szybkie','0,75 kg/tydz.'],['1000','Najszybsze','1 kg/tydz.']],1]];
+function syncSeg(){SEGS.forEach(function(g){var v=$(g[0]).value;Array.prototype.forEach.call($(g[1]).children,function(b){b.classList.toggle('on',b.getAttribute('data-v')===v)})})}
+SEGS.forEach(function(g){var box=$(g[1]);g[2].forEach(function(o){var b=document.createElement('button');b.type='button';b.setAttribute('data-v',o[0]);
+  if(g[3]){b.className='t';b.appendChild(document.createTextNode(o[1]));var m=document.createElement('span');m.textContent=o[2];b.appendChild(m)}else{b.textContent=o[1]}
+  b.onclick=function(){$(g[0]).value=o[0];syncSeg();bmi()};box.appendChild(b)})});
+syncSeg();
+['w','h','a','sx','tw','gl'].forEach(function(i){$(i).oninput=bmi});
+$('w').oninput=function(){var v=parseFloat(this.value);if(v>0){ls('sw',v);ls('sd',ld())}bmi()};
+try{var s=JSON.parse(ls('bmi')||'null');if(s){$('w').value=s.w;$('h').value=s.h;if(s.a)$('a').value=s.a;if(s.sx)$('sx').value=s.sx;if(s.tw)$('tw').value=s.tw;if(['500','750','1000'].indexOf(s.gl)>-1)$('gl').value=s.gl;bmi()}}catch(e){}
+
+// dziennik
+var log=[],goal,td=0,hist={},cm=new Date();try{hist=JSON.parse(ls('hist')||'{}')||{}}catch(e){}
+try{log=JSON.parse(ls('log')||'[]')}catch(e){}
+function ld(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+var today=ld();
+log=log.filter(function(x){return x.d===today});
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function render(){
+  var sum=log.reduce(function(a,x){return a+x.k},0);
+  $('day').textContent=sum+(goal?' / '+goal:'')+' kcal';
+  $('day').style.color=goal?(sum>goal?'#eb5757':sum>=goal*0.85?'#f2c94c':''):'';
+  hist[today]={k:sum,g:goal||0,t:Math.round(td)};
+  var sw=parseFloat(ls('sw')),tw=parseFloat($('tw').value),sd=ls('sd')||'',lost=0,tot=sw-tw,f=function(n){return n.toFixed(1).replace('.',',')};
+  Object.keys(hist).forEach(function(k){var e=hist[k];if(k>=sd&&e.t>0&&e.k>0)lost+=(e.t-e.k)/7700});
+  $('pg').classList.toggle('hide',!(sw>0&&tw>0&&tot>0));
+  if(tot>0){var l=Math.max(0,Math.min(tot,lost)),pc=Math.round(l/tot*100);
+    $('pt').textContent=pc+'%';$('pb2').style.width=pc+'%';$('pb2').style.background='var(--ac)';
+    $('pn').textContent='Zrzucone ok. '+f(l)+' kg · zostało '+f(tot-l)+' kg';
+    $('ps').textContent=f(sw)+' kg';$('pw').textContent='ok. '+f(sw-l)+' kg';$('pz').textContent=f(tw)+' kg'}
+  ls('hist',JSON.stringify(hist));drawCal();
+  
+  ls('log',JSON.stringify(log));
+}
+render();
+
+if(goal)tab(1);
+$('t1').onclick=function(){tab(1)};
+var PROV={anthropic:{m:'claude-sonnet-5-5'},openai:{m:'gpt-4o',u:'https://api.openai.com/v1'},gemini:{m:'gemini-2.0-flash'},openrouter:{m:'openai/gpt-4o',u:'https://openrouter.ai/api/v1'},custom:{m:'',u:''}};
+function aiProv(){var p=ls('prov')||'anthropic';return PROV[p]?p:'anthropic'}
+async function aiRun(input,o){o=o||{};var key=ls('apikey');
+  if(key){
+    var p=aiProv(),model=ls('model_'+p)||PROV[p].m;
+    var msgs=(typeof input==='string'?[{role:'user',content:input}]:input).map(function(x){return {role:x.role,content:x.content}});
+    var b64=null,mt='image/jpeg';
+    if(o.blob){b64=await new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(',')[1])};r.onerror=function(){rej(new Error('Błąd odczytu zdjęcia'))};r.readAsDataURL(o.blob)});mt=o.blob.type||'image/jpeg'}
+    var l=msgs[msgs.length-1],r,d,t;
+    if(p==='anthropic'){
+      if(b64)l.content=[{type:'image',source:{type:'base64',media_type:mt,data:b64}},{type:'text',text:l.content}];
+      r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:model,max_tokens:1000,messages:msgs})});
+      d=await r.json();if(!r.ok)throw new Error((d.error&&d.error.message)||('Błąd '+r.status));
+      t=d.content.map(function(c){return c.text||''}).join('')}
+    else if(p==='gemini'){
+      var cs=msgs.map(function(x,i){var pt=[{text:x.content}];if(b64&&i===msgs.length-1)pt.unshift({inline_data:{mime_type:mt,data:b64}});return {role:x.role==='assistant'?'model':'user',parts:pt}});
+      r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:cs})});
+      d=await r.json();if(!r.ok)throw new Error((d.error&&d.error.message)||('Błąd '+r.status));
+      var cd=d.candidates&&d.candidates[0];t=((cd&&cd.content&&cd.content.parts)||[]).map(function(x){return x.text||''}).join('');
+      if(!t)throw new Error('Pusta odpowiedź modelu')}
+    else{
+      var base=(p==='custom'?(ls('apiurl')||''):PROV[p].u).replace(/\/+$/,'');
+      if(!base)throw new Error('Podaj adres API w ustawieniach');
+      if(!model)throw new Error('Podaj nazwę modelu w ustawieniach');
+      if(b64)l.content=[{type:'image_url',image_url:{url:'data:'+mt+';base64,'+b64}},{type:'text',text:l.content}];
+      r=await fetch(base+'/chat/completions',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+key},body:JSON.stringify({model:model,max_tokens:1000,messages:msgs})});
+      d=await r.json();if(!r.ok)throw new Error((d.error&&(d.error.message||d.error))||('Błąd '+r.status));
+      t=(d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content)||'';
+      if(!t)throw new Error('Pusta odpowiedź modelu')}
+    if(o.onText)o.onText({text:t});return {text:t}}
+  if(typeof claude==='undefined'||!claude||typeof claude.use!=='function')throw {code:'unavail'};
+  var sample=await claude.use('sample');if(!sample)throw {code:'unavail'};
+  var op={cache:false};if(o.blob)op.images=[o.blob];if(o.onText)op.onText=o.onText;
+  return await sample(input,op)}
+async function aiJson(prompt,blob){var r=await aiRun(prompt,{blob:blob}),t=r.text;return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
+function setUi(){var p=$('prov').value;$('urlw').classList.toggle('hide',p!=='custom');$('mdl').placeholder=PROV[p].m||'nazwa modelu';$('mdl').value=ls('model_'+p)||'';$('apiu').value=ls('apiurl')||''}
+$('prov').onchange=setUi;
+$('gear').onclick=function(){$('prov').value=aiProv();$('apik').value=ls('apikey')||'';setUi();$('set').classList.remove('hide')};
+$('custbtn').onclick=function(){$('me').value=CH.me;$('wish').value=CH.wish;$('cust').classList.remove('hide')};
+$('custx').onclick=function(){$('cust').classList.add('hide')};
+$('cust').onclick=function(e){if(e.target===this)this.classList.add('hide')};
+$('custsave').onclick=function(){CH.me=$('me').value.trim();CH.wish=$('wish').value.trim();ls('chat_me',CH.me);ls('chat_wish',CH.wish);$('cust').classList.add('hide')};
+$('setx').onclick=function(){$('set').classList.add('hide')};
+$('set').onclick=function(e){if(e.target===this)this.classList.add('hide')};
+$('setsave').onclick=function(){var v=$('apik').value.trim(),p=$('prov').value;if(v)ls('apikey',v);ls('prov',p);ls('model_'+p,$('mdl').value.trim());if(p==='custom')ls('apiurl',$('apiu').value.trim());$('set').classList.add('hide')};
+$('setdel').onclick=function(){try{localStorage.removeItem('apikey')}catch(e){}$('apik').value='';$('set').classList.add('hide')};
+var CH={me:ls('chat_me')||'',wish:ls('chat_wish')||''},aiH=[],aiBusy=false;
+function aiAdd(r,t){var d=document.createElement('div');d.className='msg1 '+(r==='u'?'u':'a');d.textContent=t;$('chat').appendChild(d);$('chat').scrollTop=1e9;return d}
+function aiCtx(){var eat=log.reduce(function(a,x){return a+x.k},0),burn=ex.reduce(function(a,x){return a+x.k},0);
+  return 'Dane użytkownika: waga '+($('w').value||'?')+' kg, wzrost '+($('h').value||'?')+' cm, wiek '+($('a').value||'?')+', płeć '+($('sx').value==='m'?'mężczyzna':'kobieta')+', cel '+($('tw').value||'brak')+' kg, dzienny cel kalorii '+(goal||'brak')+' kcal. Dziś zjedzone '+eat+' kcal ('+(log.map(function(x){return x.n+' '+x.k+' kcal'}).join(', ')||'nic')+'), spalone '+burn+' kcal.'}
+async function aiSend(q){
+  q=(q||'').trim();if(!q||aiBusy)return;
+  aiBusy=true;$('aiq').value='';aiAdd('u',q);aiH.push({role:'user',content:q});
+  var w=aiAdd('a','…');
+  try{
+    var cust=(CH.me||CH.wish)?'USTAWIENIA UŻYTKOWNIKA (najwyższy priorytet, stosuj w KAŻDEJ odpowiedzi, mają pierwszeństwo przed stylem domyślnym poniżej, ale nie przed zasadami bezpieczeństwa):\n'+(CH.me?'- O użytkowniku: '+CH.me+'\n':'')+(CH.wish?'- Jak masz odpowiadać: '+CH.wish+'\n':'')+'\n':'';
+    var nowD=new Date(),hh=nowD.getHours(),pod=hh<5?'noc':hh<11?'rano':hh<17?'dzień':hh<22?'wieczór':'późny wieczór';
+    var nowS=nowD.toLocaleString('pl-PL',{weekday:'long',hour:'2-digit',minute:'2-digit'})+' ('+pod+')';
+    var nightRule=(hh>=22||hh<6)?'TERAZ JEST NOC LUB BARDZO PÓŹNO: nie namawiaj do jedzenia, nie mów "idź zjeść" ani nie sugeruj posiłków. Skup się na wysłuchaniu, spokoju i odpoczynku. O jedzeniu mów tylko, jeśli użytkownik sam o to zapyta, i wtedy lekko, bez presji.\n':(hh<10?'Rano nie narzucaj jedzenia, najwyżej delikatnie zaproponuj, jeśli pasuje.\n':'');
+    var mem=convs.filter(function(c){return c.id!==curId}).slice(0,5).map(function(c){return '['+new Date(c.u).toLocaleDateString('pl-PL')+'] '+c.h.slice(-6).map(function(x){return (x.role==='user'?'Użytkownik: ':'Ty: ')+String(x.content).slice(0,250)}).join(' / ')}).join('\n');
+    var base=cust+'STYL DOMYŚLNY (tylko tam, gdzie ustawienia użytkownika nic nie mówią): jesteś rozmówcą, do którego użytkownik przychodzi się wygadać o problemach (jedzenie, waga, samopoczucie, życie). Najpierw wysłuchaj i okaż zrozumienie, radę dawaj tylko gdy pasuje i najwyżej jedną. Pomagasz też w sprawach o jedzeniu (co ugotować, zamienniki). Pisz po polsku BARDZO krótko: 1-2 zdania, maksymalnie 3. Bez list i bez wstępów. Dopasuj ton do aktualnej pory dnia.\nZASADY BEZPIECZEŃSTWA: nie diagnozuj chorób. Nie odsyłaj do lekarza ani zaufanej osoby co chwilę i nie rób tego z powodu samego wieku. Zrób to najwyżej raz w rozmowie i tylko gdy wypowiedź naprawdę na to wskazuje (np. myśli o zrobieniu sobie krzywdy, długotrwała głęboka rozpacz). Przy myślach samobójczych lub o krzywdzie zawsze zaproponuj kontakt z numerem 112 lub telefonem zaufania 116 123. Nie zachęcaj do restrykcji w jedzeniu, jeśli widać oznaki zaburzeń odżywiania lub użytkownik jest niepełnoletni.\nAktualny czas użytkownika: '+nowS+'.\n'+nightRule+(mem?'MASZ PAMIĘĆ poprzednich rozmów z tym użytkownikiem (tło; nie wracaj do nich sam, chyba że zaczyna ten temat). Nigdy nie mów, że nie pamiętasz:\n'+mem+'\n':'To pierwsza zapisana rozmowa tego użytkownika, więc nie masz do czego nawiązywać. Nie wspominaj o braku pamięci ani o tym, że czegoś nie pamiętasz.\n')+aiCtx()+'\n\n';
+    var m=aiH.map(function(x,i){var c=x.content;if(i===aiH.length-1)c=base+'Najnowsza wiadomość użytkownika (odpowiedz na nią, trzymając się ustawień powyżej):\n'+c;return {role:x.role,content:c}});
+    var out=await aiRun(m,{onText:function(e){w.textContent=e.text}});
+    var t=(out&&out.text)||w.textContent;w.textContent=t;aiH.push({role:'assistant',content:t});saveConv();
+  }catch(e){w.textContent=(e&&e.code==='unavail')?'AI wymaga klucza API. Wklej go w ustawieniach (⚙).':'Nie udało się: '+((e&&e.message)||'spróbuj ponownie');aiH.pop()}
+  aiBusy=false;
+}
+$('aisend').onclick=function(){aiSend($('aiq').value)};
+$('aiq').onkeydown=function(e){if(e.key==='Enter')aiSend(this.value)};
+
+var convs=[],curId=null;try{convs=JSON.parse(ls('convs')||'[]')||[]}catch(e){convs=[]}
+function saveConvs(){ls('convs',JSON.stringify(convs))}
+function chatReset(){var c=$('chat');c.textContent='';var d=document.createElement('div');d.className='msg1 a';d.id='aihi';d.textContent='Hej, potrzebujesz się wygadać? Pisz śmiało, to zostaje między nami.';c.appendChild(d)}
+function newConv(){curId=null;aiH=[];chatReset()}
+function saveConv(){if(!aiH.length)return;var c=null;for(var i=0;i<convs.length;i++)if(convs[i].id===curId)c=convs[i];if(!c){curId=String(Date.now());c={id:curId,t:'',u:0,h:[]};convs.unshift(c)}c.h=aiH.slice();c.t=String(aiH[0].content).slice(0,40);c.u=Date.now();convs.sort(function(a,b){return b.u-a.u});convs=convs.slice(0,50);saveConvs()}
+function openConv(c){if(aiBusy)return;chatReset();aiH=c.h.slice();curId=c.id;c.h.forEach(function(x){aiAdd(x.role==='user'?'u':'a',x.content)});$('hov').classList.add('hide')}
+function drawHist(){var l=$('hlist');l.textContent='';$('hall').classList.toggle('hide',!convs.length);
+  if(!convs.length){var e=document.createElement('div');e.className='mut';e.textContent='Brak zapisanych rozmów.';l.appendChild(e);return}
+  convs.forEach(function(c){
+    var r=document.createElement('div');r.className='row';r.style.alignItems='center';
+    var o=document.createElement('button');o.type='button';o.className='opt';o.style.flex='1';o.style.minWidth='0';
+    var w=document.createElement('div');w.style.minWidth='0';
+    var b=document.createElement('b');b.textContent=c.t||'Rozmowa';b.style.overflow='hidden';b.style.textOverflow='ellipsis';b.style.whiteSpace='nowrap';
+    var s=document.createElement('span');s.className='s';s.textContent=new Date(c.u).toLocaleString('pl-PL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    w.appendChild(b);w.appendChild(s);o.appendChild(w);o.onclick=function(){openConv(c)};
+    var d=document.createElement('button');d.type='button';d.className='ib';d.setAttribute('aria-label','Usuń rozmowę');d.textContent='🗑';d.style.flex='none';
+    d.onclick=function(){if(aiBusy&&curId===c.id)return;convs=convs.filter(function(x){return x.id!==c.id});saveConvs();if(curId===c.id)newConv();drawHist()};
+    r.appendChild(o);r.appendChild(d);l.appendChild(r)})}
+$('histbtn').onclick=function(){drawHist();$('hov').classList.remove('hide')};
+$('hx').onclick=function(){$('hov').classList.add('hide')};
+$('hov').onclick=function(e){if(e.target===this)this.classList.add('hide')};
+$('hnew').onclick=function(){if(aiBusy)return;newConv();$('hov').classList.add('hide')};
+var hallT;$('hall').onclick=function(){var b=this;if(b.getAttribute('data-c')!=='1'){b.setAttribute('data-c','1');b.textContent='Na pewno? Dotknij ponownie';clearTimeout(hallT);hallT=setTimeout(function(){b.removeAttribute('data-c');b.textContent='Usuń wszystkie'},3000);return}
+  clearTimeout(hallT);b.removeAttribute('data-c');b.textContent='Usuń wszystkie';if(aiBusy)return;convs=[];saveConvs();newConv();drawHist()};
+$('t4').onclick=function(){tab(4)};
+$('t3').onclick=function(){tab(3)};
+var ex=[];try{ex=JSON.parse(ls('ex')||'[]')}catch(e){}
+ex=ex.filter(function(x){return x.d===today});
+function rex(){var s=ex.reduce(function(a,x){return a+x.k},0);$('burn').textContent=s+' kcal';$('exlog').innerHTML=ex.map(function(x){return '<div class="row"><span>'+esc(x.n)+' · '+x.m+' min</span><b>'+x.k+' kcal</b></div>'}).join('');$('exclr').classList.toggle('hide',!ex.length);ls('ex',JSON.stringify(ex))}
+$('exadd').onclick=function(){var m=parseFloat($('mn').value),w=parseFloat($('w').value)||70,o=$('ex').selectedOptions[0];if(!(m>0))return;ex.push({d:today,n:o.text,m:Math.round(m),k:Math.round(parseFloat(o.value)*w*m/60)});$('mn').value='';rex()};
+$('exclr').onclick=function(){ex=[];rex()};
+$('tl').onclick=function(){log=[];ex=[];hist={};var v=parseFloat($('w').value);if(v>0){ls('sw',v);ls('sd',ld())}rex();render()};
+function drawCal(){
+  var y=cm.getFullYear(),m=cm.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();
+  var names=['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
+  $('calt').textContent=names[m]+' '+y;
+  var h=['Pn','Wt','Śr','Cz','Pt','So','Nd'].map(function(x){return '<div class="cd mut">'+x+'</div>'}).join('');
+  for(var i=0;i<first;i++)h+='<div></div>';
+  for(var d=1;d<=days;d++){
+    var key=y+'-'+('0'+(m+1)).slice(-2)+'-'+('0'+d).slice(-2),e=hist[key],st='';
+    if(e&&(e.k>0||key===today)){
+      st=e.g>0&&e.k>e.g?'background:#eb5757;color:#fff;':'background:var(--ac2);color:var(--ac);';
+    }
+    if(key===today)st+='outline:2px solid '+(st.indexOf('#eb5757')>-1?'#eb5757':'var(--ac)')+';outline-offset:2px;';
+    h+='<div class="cd" style="'+st+'">'+d+'</div>';
+  }
+  $('calg').innerHTML=h;
+}
+$('cprev').onclick=function(){cm=new Date(cm.getFullYear(),cm.getMonth()-1,1);drawCal()};
+$('calb').onclick=function(e){e.stopPropagation();drawCal();$('cov').classList.remove('hide')};
+$('covx').onclick=function(){$('cov').classList.add('hide')};
+$('cov').onclick=function(e){if(e.target===this)this.classList.add('hide')};
+$('cnext').onclick=function(){cm=new Date(cm.getFullYear(),cm.getMonth()+1,1);drawCal()};
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&ld()!==today)location.reload()});
+rex();
+// zdjęcie
+var blob=null;
+$('pick').onclick=function(){$('file').click()};
+$('file').onchange=function(){
+  var f=this.files[0];if(!f)return;
+  var img=new Image(),url=URL.createObjectURL(f);
+  img.onload=function(){
+    var m=1024,r=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');
+    c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    c.toBlob(function(b){blob=b;$('pv').src=URL.createObjectURL(b);$('pv').classList.remove('hide');$('go').disabled=false;$('msg').textContent='';$('go').onclick()},'image/jpeg',0.85);
+    URL.revokeObjectURL(url);
+  };
+  img.src=url;
+};
+
+$('go').onclick=async function(){
+  if(!blob)return;
+  $('go').disabled=true;$('go').classList.add('hide');$('msg').textContent='Analizuję zdjęcie…';var pr=5,tm;$('pb').classList.remove('hide');$('pf').style.width='5%';tm=setInterval(function(){pr+=(90-pr)*0.08;$('pf').style.width=pr+'%'},400);
+  try{
+    var out=await aiJson('Jesteś dietetykiem. Na zdjęciu jest posiłek. Rozpoznaj każdy składnik, oszacuj wagę porcji w gramach i kalorie. '+
+      'Odpowiedz WYŁĄCZNIE JSON-em: {"dish":"krótka nazwa całego posiłku, max 3 słowa","items":[{"name":"nazwa po polsku","grams":liczba,"kcal":liczba}],"note":"2 zdania po polsku: co to za posiłek i od czego zależą jego kalorie"}. '+
+      'Jeśli na zdjęciu nie ma jedzenia, zwróć {"items":[],"note":"Nie widzę jedzenia na zdjęciu."}.',blob);
+    var items=(out&&out.items)||[];
+    var total=Math.round(items.reduce(function(a,x){return a+(Number(x.kcal)||0)},0)),note=(out&&out.note)||'';
+    $('msg').textContent=items.length?'':(note||'Nie widzę jedzenia na zdjęciu.');
+    if(items.length){
+      $('pv').classList.add('hide');blob=null;
+      log.push({d:today,n:String((out&&out.dish)||items[0].name).slice(0,40),k:total,ds:items.map(function(x){return x.name+' (~'+(Math.round(x.grams)||'?')+' g): '+Math.round(Number(x.kcal)||0)+' kcal'}).join('\n')+(note?'\n\n'+note:'')});
+      render();
+    }
+  }catch(e){
+    $('go').classList.remove('hide');$('msg').textContent=(e&&e.code==='not_granted')?'Brak zgody na analizę.':(e&&e.code==='unavail')?'Analiza zdjęć wymaga klucza API. Wklej go w ustawieniach (⚙).':'Nie udało się policzyć: '+((e&&e.message)||'spróbuj ponownie');
+  }finally{$('go').disabled=false;clearInterval(tm);$('pf').style.width='100%';setTimeout(function(){$('pb').classList.add('hide');$('pf').style.width='0'},400)}
+};
+})();
+</script>
+</body>
+</html>
